@@ -1,0 +1,161 @@
+# ─────────────────────────────────────────────────────────────
+#  Peticiones de prueba. Usa la extensión "REST Client" de VS Code:
+#  haz clic en "Send Request" encima de cada petición.
+#
+#  1) Ejecuta primero "Login admin": el token se guarda solo
+#     y lo usan las demás peticiones.
+#  2) Para usar un id, cópialo de una respuesta y pégalo en las variables.
+# ─────────────────────────────────────────────────────────────
+
+@baseUrl = http://localhost:3000/api
+@token = {{loginAdmin.response.body.$.token}}
+
+@personId = pega-aqui-un-id
+@supplierId = pega-aqui-un-id
+@productId = pega-aqui-un-id
+
+### Health check
+GET {{baseUrl}}/health
+
+
+# ═══════════════════════ AUTH ═══════════════════════
+
+### Login admin (ejecútalo primero)
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@admin.com",
+  "password": "Admin123*"
+}
+
+### Registro público (crea un CLIENTE)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Ana Cliente",
+  "email": "ana@correo.com",
+  "password": "secreto1"
+}
+
+### Mi perfil
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+
+# ═══════════════════════ PERSONAS ═══════════════════════
+
+### Listar personas (filtro opcional: role=CLIENT | ADMIN)
+GET {{baseUrl}}/persons?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Listar solo clientes
+GET {{baseUrl}}/persons?role=CLIENT
+Authorization: Bearer {{token}}
+
+### Crear persona
+POST {{baseUrl}}/persons
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Luis Pérez",
+  "email": "luis@correo.com",
+  "password": "secreto1",
+  "role": "ADMIN",
+  "phone": "0999999999"
+}
+
+### Ver persona
+GET {{baseUrl}}/persons/{{personId}}
+Authorization: Bearer {{token}}
+
+### Actualizar persona (solo los campos que cambian)
+PATCH {{baseUrl}}/persons/{{personId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Luis Pérez Actualizado"
+}
+
+### Eliminar persona
+DELETE {{baseUrl}}/persons/{{personId}}
+Authorization: Bearer {{token}}
+
+
+# ═══════════════════════ PROVEEDORES ═══════════════════════
+
+### Listar proveedores (búsqueda opcional: search=texto)
+GET {{baseUrl}}/suppliers?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Crear proveedor
+POST {{baseUrl}}/suppliers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Distribuidora Andina",
+  "taxId": "1790012345001",
+  "email": "ventas@andina.com",
+  "phone": "022222222",
+  "address": "Av. Amazonas, Quito"
+}
+
+### Ver proveedor
+GET {{baseUrl}}/suppliers/{{supplierId}}
+Authorization: Bearer {{token}}
+
+### Actualizar proveedor
+PATCH {{baseUrl}}/suppliers/{{supplierId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "phone": "023333333"
+}
+
+### Eliminar proveedor (sus productos quedan sin proveedor)
+DELETE {{baseUrl}}/suppliers/{{supplierId}}
+Authorization: Bearer {{token}}
+
+
+# ═══════════════════════ PRODUCTOS ═══════════════════════
+
+### Listar productos (filtros: search=texto, supplierId=uuid)
+GET {{baseUrl}}/products?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Crear producto (supplierId es opcional)
+POST {{baseUrl}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Laptop",
+  "description": "16 GB RAM, 512 GB SSD",
+  "price": 899.99,
+  "stock": 5,
+  "supplierId": "{{supplierId}}"
+}
+
+### Ver producto
+GET {{baseUrl}}/products/{{productId}}
+Authorization: Bearer {{token}}
+
+### Actualizar producto
+PATCH {{baseUrl}}/products/{{productId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "price": 799.99,
+  "stock": 3
+}
+
+### Eliminar producto
+DELETE {{baseUrl}}/products/{{productId}}
+Authorization: Bearer {{token}}

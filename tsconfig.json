@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "sourceMap": true,
+
+    /* Alias: "@/shared/..." -> "src/shared/..." (tsc-alias lo reescribe al compilar) */
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    /* TypeORM usa decoradores (@Entity, @Column...). No activamos emitDecoratorMetadata:
+       cada columna declara su tipo explícitamente, así dev (tsx) y prod (tsc) se comportan igual. */
+    "experimentalDecorators": true,
+
+    /* Calidad */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
